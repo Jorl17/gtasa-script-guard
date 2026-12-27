@@ -7,8 +7,8 @@ An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set]
 ## What you need
 
 - GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
-- [Mod Loader](https://github.com/thelink2012/modloader) and an ASI loader.
-- CLEO 4.4.4, with CLEO+ 1.2.0.
+- [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
+- [CLEO](https://github.com/cleolibrary/CLEO4) 4.4.4, with [CLEO+](https://github.com/JuniorDjjr/CLEOPlus) 1.2.0.
 
 ## Install
 
@@ -29,7 +29,7 @@ commands of the game and of CLEO+ do not check for this, so they read through a 
 Before one of the commands in commands.h runs, we look up its handles. When one of them no longer exists, we skip the
 command. A skipped condition is false. The same command on an existing ped, car or object is not changed.
 
-Other mods watch and change the functions with which the game reads parameters. Open San Andreas, for example, counts how many
+Other mods watch and change the functions with which the game reads parameters. [Open San Andreas](https://libertycity.net/files/gta-san-andreas/97979-open-san-andreas-interiors-in-the-style.html), for example, counts how many
 were read, to change the angles and places in the shops that it moved. We therefore only look: we work out each handle from
 the bytes of the script, call no function of the game for it, and write nothing.
 
