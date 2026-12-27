@@ -1,6 +1,6 @@
 # Script Guard
 
-Prevents many crashes that are caused by scripts, both by those of the game and by those of CLEO mods. When a script uses a person, car or object that no longer exists, the command is skipped instead of crashing the game.
+Prevents many crashes that are caused by scripts, both by those of the game and by those of [CLEO](https://github.com/cleolibrary/CLEO4) mods. When a script uses a person, car or object that no longer exists, the command is skipped instead of crashing the game.
 
 This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
@@ -24,7 +24,7 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 ## How it works
 
-**The problem.** A script refers to a person, car or object by a number, its handle. The game can delete the thing while the script waits. Most commands of the game and of CLEO+ have no check for this. They read through a null pointer, and the game crashes.
+**The problem.** A script refers to a person, car or object by a number, its handle. The game can delete the thing while the script waits. Most commands of the game and of [CLEO+](https://github.com/JuniorDjjr/CLEOPlus) have no check for this. They read through a null pointer, and the game crashes.
 
 **The fix.** `commands.h` lists the commands that crash in this way. Before one of them runs, we look up its handles. When one of the things no longer exists, we skip the command. If the command is a condition, its result is false. Commands for things that exist run as before.
 
@@ -47,7 +47,7 @@ We read, call or change these addresses:
 
 ## Build and tests
 
-Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+Put the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in `PATH` and run this in a shell such as [Git Bash](https://git-scm.com/downloads):
 
     sh build.sh
 
@@ -58,10 +58,10 @@ Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git
     i686-w64-mingw32-clang -O1 -static -Wl,--image-base=0x400000,--no-dynamicbase -o shop.exe test/shop.c
     shop.exe <gta_sa.exe>
 
-With the other files in `test` I found the commands for `commands.h` and checked the result. They do not run from this repository alone. They need files that are not here: `salib.json`, the command library of Sanny Builder, and the lists that the scripts write for each other.
+With the other files in `test` I found the commands for `commands.h` and checked the result. They do not run from this repository alone. They need files that are not here: `salib.json`, the command library of [Sanny Builder](https://sannybuilder.com), and the lists that the scripts write for each other.
 
 - `gen.py` writes one test for each command, and `probe.c` runs them with things that exist, are missing or are -1.
-- `fakecleo.c` is a stand-in for CLEO, and `hidden.c` starts a program without a visible window.
+- `fakecleo.c` is a stand-in for [CLEO](https://github.com/cleolibrary/CLEO4), and `hidden.c` starts a program without a visible window.
 - `audit.py`, `classify.py`, `table.py` and `verify.py` read the results.
 - `newspaper.py` corrects one script that crashed.
 
