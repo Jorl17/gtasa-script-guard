@@ -1,0 +1,29 @@
+LIBRARY "CLEO.asi"
+EXPORTS
+"_CLEO_GetFloatOpcodeParam@4"=GetFloat@4 @1
+"_CLEO_GetGameVersion@0"=Zero@0 @2
+"_CLEO_GetIntOpcodeParam@4"=GetInt@4 @3
+"_CLEO_GetOperandType@4"=OperandType@4 @4
+"_CLEO_GetVersion@0"=Version@0 @5
+"_CLEO_ReadStringOpcodeParam@12"=ReadString@12 @6
+"_CLEO_RecordOpcodeParams@8"=Record@8 @7
+"_CLEO_RegisterOpcode@8"=Register@8 @8
+"_CLEO_RetrieveOpcodeParams@8"=Retrieve@8 @9
+"_CLEO_SetFloatOpcodeParam@8"=SetFloat@8 @10
+"_CLEO_SetIntOpcodeParam@8"=SetInt@8 @11
+"_CLEO_SetThreadCondResult@8"=Cond@8 @12
+"_CLEO_SkipOpcodeParams@8"=Skip@8 @13
+"_CLEO_ThreadJumpAtLabelPtr@8"=Zero2@8 @14
+"_CLEO_WriteStringOpcodeParam@8"=WriteString@8 @15
+missionLocals @16 DATA
+opcodeParams @17 DATA
+staticThreads @18 DATA
+"_CLEO_GetPointerToScriptVariable@4"=Pointer@4 @19
+"_CLEO_ReadStringPointerOpcodeParam@12"=ReadString@12 @20
+"_CLEO_GetScriptTextureById@8"=Zero2@8 @21
+"_CLEO_GetInternalAudioStream@8"=Zero2@8 @22
+"_CLEO_CreateCustomScript@12"=Zero3@12 @23
+"_CLEO_GetLastCreatedCustomScript@0"=Zero@0 @24
+"_CLEO_AddScriptDeleteDelegate@4"=Zero1@4 @25
+"_CLEO_RemoveScriptDeleteDelegate@4"=Zero1@4 @26
+handler_of @27
