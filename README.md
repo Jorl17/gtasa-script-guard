@@ -1,52 +1,70 @@
 # Script Guard
 
-Skips a script command for a person, car or object that no longer exists. Without it, the game crashes.
+Prevents many crashes that are caused by scripts, both by those of the game and by those of CLEO mods. When a script uses a person, car or object that no longer exists, the command is skipped instead of crashing the game.
 
-An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
+This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
 ## What you need
 
-- GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
+- GTA San Andreas **1.0 US** (`gta_sa.exe`). If you have the Steam or the Rockstar version, downgrade it to 1.0 US first.
 - [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
-- [CLEO](https://github.com/cleolibrary/CLEO4) 4.4.4, with [CLEO+](https://github.com/JuniorDjjr/CLEOPlus) 1.2.0.
+- [CLEO](https://github.com/cleolibrary/CLEO4) 4.4.4. [CLEO+](https://github.com/JuniorDjjr/CLEOPlus) 1.2.0 is optional, and its commands are checked too when it is installed.
+- [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), to build the add-on. There is no finished file to download yet.
 
 ## Install
 
 1. Install everything under "What you need".
-2. Build the add-on, see "Build". There are no ready builds here yet.
-3. Close the game and put the `.asi` file into a new folder in `modloader`, for example `modloader/Script Guard/`.
-4. Start the game. The `.log` file next to the add-on says whether it works. To remove the add-on, delete the file again.
+2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.ScriptGuard.asi`.
+3. Close the game. Make a new folder in `modloader`, for example `modloader/Script Guard`, and copy `AppRecipes.ScriptGuard.asi` into it.
+4. Start the game. Then open `AppRecipes.ScriptGuard.log`, which is in the same folder. A line that starts with `1.0.1 on` means that the add-on works.
 
-I install my own setup with [App Recipes](https://github.com/Jorl17/app-recipes), my personal tool that puts a whole modded game together from a recipe. You do not need it for this add-on.
+To remove the add-on, delete that folder.
+
+I normally install my whole game with [App Recipes](https://github.com/Jorl17/app-recipes), my personal installer. You do not need it here.
 
 ## How it works
 
-AppRecipes.ScriptGuard.asi 1.0.1: prevents script crashes in GTA San Andreas 1.0 US.
+**The problem.** A script refers to a person, car or object by a number, its handle. The game can delete the thing while the script waits. Most commands of the game and of CLEO+ have no check for this. They read through a null pointer, and the game crashes.
 
-Scripts refer to peds, cars and objects by a handle. The game can delete one of them while a script waits. Most
-commands of the game and of CLEO+ do not check for this, so they read through a null pointer and the game crashes.
+**The fix.** `commands.h` lists the commands that crash in this way. Before one of them runs, we look up its handles. When one of the things no longer exists, we skip the command. If the command is a condition, its result is false. Commands for things that exist run as before.
 
-Before one of the commands in commands.h runs, we look up its handles. When one of them no longer exists, we skip the
-command. A skipped condition is false. The same command on an existing ped, car or object is not changed.
+**Other mods.** Some mods watch the functions with which the game reads the parameters of a command. [Open San Andreas](https://libertycity.net/files/gta-san-andreas/97979-open-san-andreas-interiors-in-the-style.html), for example, counts them to correct positions in the shops that it moved. So we do not call these functions. We read each handle from the bytes of the script and write nothing.
 
-Other mods watch and change the functions with which the game reads parameters. [Open San Andreas](https://libertycity.net/files/gta-san-andreas/97979-open-san-andreas-interiors-in-the-style.html), for example, counts how many
-were read, to change the angles and places in the shops that it moved. We therefore only look: we work out each handle from
-the bytes of the script, call no function of the game for it, and write nothing.
+The log has a line for the first skip at each place in a script, with the name of the script, the command and the handle. This also helps to find mistakes in scripts.
 
-The first skip at each place in a script is in AppRecipes.ScriptGuard.log, next to the .asi.
+### Addresses in gta_sa.exe 1.0 US
 
-## Addresses
+We read, call or change these addresses:
 
-What we read, call or change in `gta_sa.exe` 1.0 US, with the names from the source:
-
-| Address | Name | |
+| Address | Name in the source | What it is |
 |---|---|---|
+| `0x464080` | `(no name)` | CollectParameters, whose code we read to find the variables of the scripts |
+| `0x4859D0` | `(no name)` | sets the result of a condition |
 | `0x8A6168` | `HANDLER_TABLE` | the functions that run the commands, one for each hundred opcodes |
+| `0xB74490` | `POOLS` | the list of people |
+| `0xB74494` | `POOLS` | the list of vehicles |
+| `0xB7449C` | `POOLS` | the list of objects |
 
-## Build
+## Build and tests
 
-`sh build.sh`, with the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (i686) in `PATH`.
+Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+
+    sh build.sh
+
+`build.sh` builds only the add-on.
+
+`test/shop.c` is a test that you can run. It runs a command that crashed in the clothes shop, with the code of your own `gta_sa.exe`, and compares how we read each kind of parameter with the game:
+
+    i686-w64-mingw32-clang -O1 -static -Wl,--image-base=0x400000,--no-dynamicbase -o shop.exe test/shop.c
+    shop.exe <gta_sa.exe>
+
+With the other files in `test` I found the commands for `commands.h` and checked the result. They do not run from this repository alone. They need files that are not here: `salib.json`, the command library of Sanny Builder, and the lists that the scripts write for each other.
+
+- `gen.py` writes one test for each command, and `probe.c` runs them with things that exist, are missing or are -1.
+- `fakecleo.c` is a stand-in for CLEO, and `hidden.c` starts a program without a visible window.
+- `audit.py`, `classify.py`, `table.py` and `verify.py` read the results.
+- `newspaper.py` corrects one script that crashed.
 
 ## Licence
 
-GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods to their authors. This project has no connection to them.
+GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods belong to their authors. This project has no connection to them.
