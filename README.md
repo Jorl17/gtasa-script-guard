@@ -24,13 +24,13 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 ## How it works
 
-**The problem.** A script refers to a person, car or object by a number, its handle. The game can delete the thing while the script waits. Most commands of the game and of [CLEO+](https://github.com/JuniorDjjr/CLEOPlus) have no check for this. They read through a null pointer, and the game crashes.
+**The problem.** In a script, a person, car or object is a number, the handle. The game can delete the thing while the script waits. Most commands of the game and of [CLEO+](https://github.com/JuniorDjjr/CLEOPlus) have no check for this. They read through a null pointer, and the game crashes.
 
-**The fix.** `commands.h` lists the commands that crash in this way. Before one of them runs, we look up its handles. When one of the things no longer exists, we skip the command. If the command is a condition, its result is false. Commands for things that exist run as before.
+**The fix.** `commands.h` lists the commands that crash in this way. Before one of them runs, we look up the handles. When one of the things no longer exists, we skip the command. If the command is a condition, the result is false. Commands for things that exist run as before.
 
 **Other mods.** Some mods watch the functions with which the game reads the parameters of a command. [Open San Andreas](https://libertycity.net/files/gta-san-andreas/97979-open-san-andreas-interiors-in-the-style.html), for example, counts them to correct positions in the shops that it moved. So we do not call these functions. We read each handle from the bytes of the script and write nothing.
 
-The log has a line for the first skip at each place in a script, with the name of the script, the command and the handle. This also helps to find mistakes in scripts.
+In the log, there is a line for the first skip at each place in a script, with the name of the script, the command and the handle. This also helps to find mistakes in scripts.
 
 ### Addresses in gta_sa.exe 1.0 US
 
